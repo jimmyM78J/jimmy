@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-HK"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://tyler-equivalent-digit-units.trycloudflare.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#064d4d">
+<meta name="referrer" content="no-referrer">
+<title>中海物業百萬行簽到</title>
+<style>
+:root{--sea:#064d4d;--deep:#102f33;--muted:#4d686a;--shade:#eff6f5;--line:#dae6e3;--mint:#b8f4ca;--coral:#ff915c;font:16px/1.45 -apple-system,BlinkMacSystemFont,"PingFang HK","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--deep);background:#e8f1ef}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:0}button:focus-visible,input:focus-visible{outline:3px solid #e88435;outline-offset:2px}button:active{background:#e8f8f3}button[disabled]{cursor:default}button:disabled:not(.done){opacity:.57}svg{vertical-align:middle;flex-shrink:0}
+.app{margin:0 auto;max-width:550px;min-height:100vh;min-height:100dvh;background:white;padding-bottom:max(env(safe-area-inset-bottom),22px)}
+header{background:var(--sea);color:white;position:relative;isolation:isolate;overflow:hidden;padding:calc(env(safe-area-inset-top) + 19px) 21px 19px}
+header .identity{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.identity span{font-size:13px;font-weight:500;opacity:.95;border-left:1px solid #b8d9d477;padding-left:10px;margin-left:4px}
+.walk{position:absolute;right:0;top:50%;transform:translateY(-50%);width:34%;max-width:175px;z-index:-1}
+main{padding:0 20px}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12.5px;color:#385f5c;padding:10px 20px;background:#e1f4e8}
+.strip b{font-weight:650;white-space:nowrap}
+.strip button{display:flex;align-items:center;gap:5px;min-height:24px;font-weight:600;color:#014e45}
+.step{display:flex;align-items:center;gap:7px;margin:23px 0 8px;color:var(--muted);font-weight:650;font-size:13px}
+.step em{width:26px;height:4px;border-radius:3px;background:#d4e2df}.step .on{background:#007a63}
+.step span{margin-left:3px;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(23px,6.4vw,29px);font-weight:730;line-height:1.32;letter-spacing:-.35px}
+.intro{font-size:14px;color:var(--muted);margin-top:6px}
+.search{display:flex;align-items:center;gap:9px;padding:0 13px;height:45px;background:#f2f6f5;border:1px solid #dce7e4;border-radius:10px;margin:16px 0 6px;color:#55716c}
+.search input{border:0;background:transparent;min-width:0;width:100%;color:var(--deep);height:39px;outline:none}.search:focus-within{border-color:#08776f;box-shadow:0 0 0 2px #d0efde}
+.search input::placeholder{color:#647a77}
+.item{display:flex;text-align:left;gap:12px;align-items:center;min-height:54px;padding:6px 0 6px 1px;border-bottom:1px solid var(--line);width:100%}
+.item .nm{font-size:17px;font-weight:600;flex:1}
+.item .info{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.item i{width:28px;color:#357c72;display:inline-flex;justify-content:center}
+.item .number{font-size:13px;letter-spacing:.3px;color:#688382;width:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.done .nm,.done .info{color:#617870}.done i{color:#007b57}
+.back{margin-top:10px;display:flex;min-height:42px;align-items:center;gap:5px;font-size:15px;font-weight:650;color:#006456}
+.back+.step{margin-top:5px}
+.groupLine{margin:17px 0 11px;display:flex;align-items:center;justify-content:space-between;gap:9px;color:var(--sea);font-size:15px;font-weight:650}
+.groupLine .rem{font-size:13px;color:var(--muted);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:14px}
+.person{display:flex;align-items:center;justify-content:space-between;min-height:65px;padding:10px 13px;border:1.5px solid #9ac9bc;border-radius:12px;color:#074f49;background:#f6fbf8;font-size:19px;font-weight:650;text-align:left;gap:5px}
+.person svg{color:#27846f}.person:active{background:#caf1da;border-color:#16775f}
+.person.waiting{background:#e6f3e9;opacity:1;font-size:16px}
+.hint{font-size:13px;color:#58706e;margin:19px 0;text-align:center}
+.note,.empty{margin:16px 0;padding:19px;font-size:15px;background:var(--shade);border-radius:12px;text-align:center}
+.note{background:#fff2de;color:#733c08}
+.note button{font-weight:700;margin-left:6px;text-decoration:underline}
+.success{text-align:center;padding-top:42px}
+.seal{width:84px;height:84px;background:#cefae0;color:#086c50;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center}
+.success h1{color:var(--sea);font-size:28px}.success .sub{font-size:16px;margin-top:7px;color:var(--muted)}
+.receipt{margin:25px auto 21px;max-width:380px;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#eff7f3;padding:19px 5px;border-radius:14px}
+.receipt>div+div{border-left:1px solid #c8ddd5}
+.receipt b,.receipt small{display:block}.receipt small{font-size:13px;color:#466765}.receipt b{font-size:23px;font-variant-numeric:tabular-nums;margin-top:3px;color:var(--sea)}
+.action{min-height:52px;width:100%;border-radius:12px;font-size:17px;font-weight:650;background:var(--sea);color:white;display:flex;align-items:center;justify-content:center;gap:8px}
+.action:active{background:#0a6c62}.secondary{color:var(--sea);text-decoration:underline;text-underline-offset:3px;padding:12px;font-size:15px;min-height:46px}
+.summary{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);padding:18px 5px;background:var(--sea);border-radius:14px;color:white;text-align:center}
+.summary span{display:block;font-size:13px;opacity:.9}.summary b{display:block;font-size:25px;margin-top:5px}.summary div+div{border-left:1px solid #ffffff40}
+.bar{margin-top:8px;height:6px;background:#e6f1ed;border-radius:10px;overflow:hidden}.bar b{background:#138163;display:block;height:100%}.metric{padding:15px 0 4px}.metric .groupLine{margin:0;font-size:16px}
+.sr{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:359px){main{padding:0 14px}.person{font-size:17px;padding:10px}.strip{padding:8px 14px}.identity span{display:none}}
+@media(min-width:700px){.app{margin:24px auto;min-height:calc(100vh - 48px);border-radius:20px;overflow:hidden;box-shadow:0 14px 42px #0b3f4115}main{padding:0 26px}}
+.metric{width:100%;display:block;text-align:left;min-height:60px}.metric .bar,.bar b{display:block}.metric:active{background:#e0f7e9}.intro{font-size:16px}.item .info,.hint,.groupLine .rem,.step{font-size:14px}
+@media(min-width:800px){.wide{max-width:1180px}.wide main{padding:0 36px 30px}.wide .metrics{display:grid;grid-template-columns:1fr 1fr;gap:5px 48px}.wide .summary b{font-size:34px}.wide .metric .groupLine{font-size:18px}.wide .metrics:has(:only-child){display:block}}
+.identity{white-space:nowrap}@media(max-width:420px){.identity span{display:none}}.metric{touch-action:manipulation}</style></head>
+<body>
+<div class="app">
+<header><div class="identity">中海物業百萬行簽到</div>
+<svg class="walk" viewBox="0 0 160 74" fill="none" aria-hidden="true">
+<path d="M0 69C35 63 54 14 84 24S110 66 168 43" stroke="#4a9385" stroke-width="2.6" stroke-dasharray="5 5"/>
+<path d="M88 30l9-10 11 4 8 12 10-4m-19-6-7 16 11 7 4 14M99 43l-11 13-14 3" stroke="#c5fcd8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="111" cy="12" r="6" fill="#ffad72"/><circle cx="42" cy="46" r="5" fill="#ffad72"/></svg></header>
+<div class="strip"><b id="banner">現場簽到</b><button id="dash" type="button">簽到進度</button></div>
+<main><div id="feedback" role="alert"></div><div id="content"><p class="hint">正在開啟簽到頁。若畫面停留在這裏，請用手機瀏覽器開啟。</p></div></main>
+<div id="status" aria-live="polite" class="sr"></div>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),pane=$('#content'),msg=$('#feedback');
+const paths={next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',ok:'M4 12l5 5L20 6',search:'M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0',chart:'M5 20V10 M12 20V4 M19 20v-7',pick:'M12 21a9 9 0 1 1 0-18 9 9 0 1 1 0 18 M8 12l3 3 5-6'};
+const ic=(k,n=19)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" width="'+n+'" height="'+n+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let view='groups',group=0,list=[],roll=[],busy=false,tick=0,stamp='',last=null,seq=0,queued=false,filter='';
+const decode=v=>Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+let active=true,pass,secret,day='',screenAtStart='groups',focusId=0;
+const stopAt=Date.parse('2026-12-30T00:00:00+08:00');
+const checkClosed=()=>{if(active && Date.now()>=stopAt)closed('演示已結束，謝謝參與。')};
+document.addEventListener('visibilitychange',checkClosed);
+window.addEventListener('pageshow',checkClosed);
+setTimeout(checkClosed,Math.max(0,stopAt-Date.now()+10));
+const rememberedLabels=new Map(),storage='hk-walk-29-12';
+function closed(text){
+ active=false;seq++;secret=null;pass=null;list=[];roll=[];last=null;rememberedLabels.clear();
+ try{sessionStorage.removeItem(storage)}catch{}
+ $('#dash').style.display='none';$('#banner').textContent='現場簽到';
+ pane.innerHTML='<div class="empty">'+esc(text)+'</div>';msg.innerHTML='';
+}
+async function initEvent(){
+ const hash=decodeURIComponent(location.hash.slice(1)).trim(), supplied=hash.match(/^(?:(progress)\/)?([a-zA-Z0-9_-]{44})$/);
+ if(supplied){
+   if(supplied[1])screenAtStart='summary';
+   try{sessionStorage.setItem(storage,supplied[2])}catch{}
+   try{history.replaceState(null,'',location.pathname)}catch{}
+ }else if(hash==='summary')screenAtStart='summary';
+ let value=supplied?.[2];
+ if(!value)try{value=sessionStorage.getItem(storage)}catch{}
+ if(Date.now()>=stopAt){closed('本次簽到已結束。');return}if(!value||value.length!==44){closed('請用手機相機掃描現場二維碼。若已掃碼，請改用現場的後備碼。');return}
+ pass=value.slice(22);
+ secret=await crypto.subtle.importKey('raw',decode(value.slice(0,22)),'AES-GCM',false,['decrypt']);
+ setInterval(()=>{if(!document.hidden)sync()},4000);
+ go(screenAtStart,0,true);
+}
+async function unlock(value){
+ if(rememberedLabels.has(value))return rememberedLabels.get(value);
+ const bytes=decode(value);
+ const out=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},secret,bytes.slice(12)));
+ if(!active)throw Error('closed');
+ rememberedLabels.set(value,out);
+ return out;
+}
+async function api(s,post){
+ const ctrl=new AbortController(),watch=setTimeout(()=>ctrl.abort(),16000);
+ try{
+   const response=await fetch('https://tyler-equivalent-digit-units.trycloudflare.com'+(post?'/sign':'/roster'),{method:'POST',body:JSON.stringify({group:s,...post,session:day}),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',headers:{'Content-Type':'application/json','X-Walk-Key':pass},signal:ctrl.signal});
+   if(response.status===410){closed('演示已結束，謝謝參與。');throw Error('closed')}
+   if(response.status===403){closed('此入口無效，請重新掃描現場二維碼。');throw Error('closed')}
+   if(response.status===409)return {duplicate:true};
+   if(!response.ok)throw Error('temporary');
+   const result=await response.json();
+   if(post)return {time:result.time,name:list.find(p=>p.id===post.id).name,team:current().name};
+   day=result.session;
+   $('#banner').textContent=day==='28'?'12 月 28 日　彩排':day==='29'?'12 月 29 日　演示':'連線測試';
+   await Promise.all([...result.groups,...result.people].map(async x=>{x.name=await unlock(x.name)}));
+   return result;
+ }finally{clearTimeout(watch)}
+}
+function paintProgress(area){
+ const gs=focusId?roll.filter(x=>x.id===focusId):roll;
+ const total=gs.reduce((v,g)=>v+g.total,0),n=gs.reduce((v,g)=>v+g.arrived,0);
+ const first=focusId?'<button class="back" data-goto="summary">返回全場進度</button>':'';
+ pane.querySelector('h1').textContent=focusId?gs[0].name:'全場簽到進度';
+ area.innerHTML=first+'<div class="summary"><div><span>應到</span><b>'+total+'</b></div><div><span>已到</span><b>'+n+'</b></div><div><span>未到</span><b>'+(total-n)+'</b></div></div><p class="intro">'+(focusId?'本組簽到率 '+(100*n/total).toFixed(1)+'%':'點選組別查看獨立進度')+'</p><div class="metrics">'+gs.map(g=>'<button type="button" class="metric" data-focus="'+g.id+'"><span class="groupLine">'+esc(g.name)+'<span class="rem">'+g.arrived+' / '+g.total+' 人</span></span><span class="bar"><b style="width:'+g.arrived/g.total*100+'%"></b></span></button>').join('')+'</div>';
+}
+
+const current=()=>roll.find(x=>x.id===group);
+const step=n=>'<div class="step"><em class="on"></em><em class="'+(n===2?'on':'')+'"></em><span>第 '+n+' 步，共 2 步</span></div>';
+const search=what=>'<label class="search">'+ic('search',18)+'<input type="search" autocomplete="off" placeholder="搜尋'+what+'" aria-label="搜尋'+what+'" maxlength="40"></label>';
+function back(label){return '<button class="back" data-goto="groups">'+ic('back',18)+label+'</button>'}
+function render(){
+ stamp='';filter='';msg.innerHTML='';
+ $('#dash').innerHTML=view==='summary'?'返回簽到':ic('chart',16)+'簽到進度';
+ if(view==='groups')pane.innerHTML=step(1)+'<h1>選擇你的組團或部門</h1>'+search('組團或部門')+'<div id="results"></div>';
+ else if(view==='names'){
+ let g=current();if(!g)return go('groups',0,true);
+ pane.innerHTML=back('重選組團或部門')+step(2)+'<h1>點自己的姓名簽到</h1><p class="intro">請只點選自己的姓名，點選後即完成簽到。</p><div class="groupLine">'+esc(g.name)+'<span class="rem" id="remaining"></span></div>'+(g.total>8?search('姓名'):'')+'<div id="results"></div><p class="hint">只列出未簽到的同事。找不到姓名請聯絡組長。</p>';
+ }else if(view==='summary')pane.innerHTML='<div style="height:24px"></div><h1>全場簽到進度</h1><div id="results"></div>';
+ else if(view==='receipt'){
+ pane.innerHTML='<div class="success"><div class="seal">'+ic('ok',44)+'</div><h1>已簽到</h1><p class="sub">'+esc(last.team)+'</p><div class="receipt"><div><small>姓名</small><b>'+esc(last.name)+'</b></div><div><small>簽到時間</small><b>'+esc(last.time)+'</b></div></div><button class="action" data-goto="names">查看本組待簽名單</button><button class="secondary" data-goto="groups">返回組團選擇</button></div>';
+ }
+ const inp=pane.querySelector('input'); if(inp)inp.oninput=()=>{filter=inp.value.trim();refreshList()};
+ refreshList();
+}
+function refreshList(){
+ const area=$('#results');if(!area)return;
+ const key=JSON.stringify([view,group,filter,view==='names'?list:roll]);if(stamp===key)return;stamp=key;
+ if(view==='groups'){
+ area.innerHTML=roll.filter(g=>g.name.includes(filter)).map(g=>{
+ const left=g.total-g.arrived;
+ return '<button class="item '+(left?'':'done')+'" data-team="'+g.id+'" '+(left?'':'disabled')+'><span class="number">'+String(g.id).padStart(2,'0')+'</span><span class="nm">'+esc(g.name)+'</span><span class="info">'+(left?'待簽 '+left+' 人':'全員已到')+'</span><i>'+ic(left?'next':'ok',17)+'</i></button>'
+ }).join('')||'<div class="empty">找不到組別，請換個關鍵字。</div>';
+ }else if(view==='names'){
+ $('#remaining').textContent='尚餘 '+list.length+' 人';
+ let found=list.filter(p=>p.name.includes(filter));
+ area.innerHTML=found.length?'<div class="grid">'+found.map(p=>'<button class="person" data-member="'+esc(p.id)+'" aria-label="'+esc(p.name)+'，點選簽到"><span>'+esc(p.name)+'</span>'+ic('next',18)+'</button>').join('')+'</div>':'<div class="empty">'+(list.length?'沒有符合的未簽到姓名。':'本組已全員到齊。')+'</div>';
+ pane.querySelector('.hint').hidden=!list.length;
+ }else if(view==='summary'){
+ paintProgress(area);
+ }
+}
+function error(text,again=true){msg.innerHTML='<div class="note">'+esc(text)+(again?'<button id="again">重新載入</button>':'')+'</div>';if($('#again'))$('#again').onclick=()=>{msg.innerHTML='';sync(true)}}
+async function sync(first=false){
+ if(!active||view==='receipt'||busy||(queued&&!first))return;
+ let v=++seq;queued=true;
+ try{const r=await api(group); if(v!==seq||busy)return;list=r.people;roll=r.groups;
+ if(first||!pane.querySelector('h1'))render();else {if($('#again'))msg.innerHTML='';refreshList()}
+ }catch(e){if(v===seq){if(first){list=[];roll=[];pane.innerHTML='';}error('未能載入名單，請重新載入或改掃後備碼。')}}
+ finally{if(v===seq)queued=false;}
+}
+async function go(next,id=0,replace=false){
+ if(!active||busy)return; seq++;view=next;document.querySelector('.app').classList.toggle('wide',view==='summary');group=id;queued=false;msg.innerHTML='';pane.innerHTML='<p class="hint">正在載入簽到名單…</p>';window.scrollTo(0,0);
+ try{history[replace?'replaceState':'pushState']({screen:next,id},'','#'+next+(id?'-'+id:''))}catch{}
+ if(view==='receipt')render();else await sync(true);
+}
+async function sign(btn){
+ if(!active||busy)return;
+ const id=btn.dataset.member,p=list.find(p=>p.id===id); if(!p)return;
+ busy=true;seq++;queued=false;msg.innerHTML='';
+ document.querySelectorAll('button').forEach(e=>e.disabled=true);btn.classList.add('waiting');btn.textContent='登記中…';
+ try{let r=await api(group,{id});busy=false;
+ if(r.duplicate){await go('names',group,true);error('這個姓名已簽到，沒有重複計算。',false);return}
+ last=r;list=list.filter(q=>q.id!==id);await go('receipt',group,true);
+ }catch(e){busy=false;if(!active)return;await go('names',group,true);error('請核對待簽名單。姓名仍在名單上才需再試。')}
+ finally{busy=false;$('#dash').disabled=false}
+}
+pane.onclick=e=>{let b=e.target.closest('button');if(!b||busy||b.disabled||!b.isConnected)return;if(b.dataset.focus){focusId=Number(b.dataset.focus);stamp='';refreshList();return}if(b.dataset.goto==='summary'){focusId=0;stamp='';refreshList();return}if(b.dataset.member)sign(b);else if(b.dataset.team)go('names',Number(b.dataset.team));else if(b.dataset.goto)go(b.dataset.goto,b.dataset.goto==='names'?group:0)};
+$('#dash').onclick=()=>{focusId=0;go(view==='summary'?'groups':'summary')};
+window.onpopstate=e=>{let s=e.state||{};if(s.screen==='receipt'&&!last)return go('groups',0,true);go(s.screen||'groups',s.id||0,true)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});window.addEventListener('pageshow',()=>{if(roll.length)sync()});
+initEvent().catch(()=>closed('請用手機瀏覽器重新掃描現場二維碼。'));
+</script></body></html>
