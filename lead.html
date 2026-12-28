@@ -29,6 +29,9 @@ footer .link{min-width:60px}footer strong{color:var(--ink);font-size:17px;min-wi
 .success .primary{width:100%;margin:23px 0 4px}.result{margin:20px 0 0;background:#f1f7f4;border-radius:15px;padding:18px;color:var(--deep)}
 @media(max-width:360px){main{padding-left:14px;padding-right:14px}header{font-size:18px}header svg{width:95px}.person{font-size:16px;gap:7px;padding:10px 9px}.tools b,.tools button.link{font-size:14px}.grid{gap:8px}footer{padding-left:14px;padding-right:14px}.primary{font-size:16px;padding:10px}}
 @media(min-width:680px){body{margin:20px auto;min-height:94vh;border-radius:18px;overflow:hidden}body.dock{overflow:visible}header{border-radius:18px 18px 0 0}}
+.correction{color:#9c3a1d;font-size:15px;font-weight:650;min-height:46px;padding:0 4px}.cancelOne{background:#ffefe8;border-radius:10px;padding:5px 16px;flex-shrink:0}
+.entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.entry b{font-size:19px}.entry small{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.identity{margin:19px 0;border:1px solid #efd7be;background:#fff8f1;border-radius:14px;padding:19px;color:#853817}.identity b{display:block;font-size:26px;margin-bottom:5px}.primary.danger{background:#993b20}#historyFilter{margin-top:15px}.success .correction{display:block;margin:3px auto}
 </style></head>
 <body><header>中海物業百萬行簽到
 <svg viewBox="0 0 160 74" fill="none" aria-hidden="true"><path d="M0 69C35 63 54 14 84 24S110 66 168 43" stroke="#4a9385" stroke-width="2.6" stroke-dasharray="5 5"/><path d="M88 30l9-10 11 4 8 12-10 4M99 43l-11 13-14 3" stroke="#c5fcd8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="111" cy="12" r="6" fill="#ffad72"/><circle cx="42" cy="46" r="5" fill="#ffad72"/></svg></header>
@@ -42,10 +45,11 @@ const $=s=>document.querySelector(s),main=$('#view'),foot=$('#foot'),msg=$('#msg
 const decode=v=>Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let apiKey,secret,active=true,busy=false,phase='start',data=null,selected=new Set(),currentId=0,revision=0,polling=false,query='',day;
+let signed=[],correction=null;
 const storeKey='walk-lead-v1';
 function dock(body=''){foot.innerHTML=body;document.body.classList.toggle('dock',!!body)}
 function closePage(text){
- active=false;revision++;selected.clear();secret=apiKey=data=null;msg.textContent='';dock();
+ active=false;revision++;selected.clear();signed=[];correction=null;secret=apiKey=data=null;msg.textContent='';dock();
  try{sessionStorage.removeItem(storeKey)}catch{}
  main.innerHTML='<div class="empty">'+esc(text)+'</div>';
 }
@@ -58,9 +62,10 @@ async function call(path,payload){
  if(resp.status===410){closePage('本次點名已結束。');throw Error()}
  if(resp.status===403){closePage('請使用本組的聯絡人專用連結。');throw Error()}
  if(resp.status===412)throw Error('date');
+ if(resp.status===409)throw Error('stale');
  if(!resp.ok)throw Error('temporary');
  const r=await resp.json();
- if(path==='/team')await Promise.all([...r.people,...r.groups].map(async m=>m.name=await unlock(m.name)));
+ if(path==='/team')await Promise.all([...(r.people||[]),...(r.groups||[]),...(r.signed||[])].map(async m=>m.name=await unlock(m.name)));
  return r;
  }finally{clearTimeout(timer)}
 }
@@ -73,6 +78,7 @@ function drawRoster(){
  phase='pick';
  const g=team();
  main.innerHTML='<div class="line">'+(data.scope?'<p class="thin">本組點名</p>':'<button class="link" id="switch">重選組別</button>')+'<button class="link" id="reload">更新名單</button></div><h1>'+esc(g.name)+'</h1><div class="status"><b>已到 '+g.arrived+' / '+g.total+' 人</b><span>未到 '+data.people.length+' 人</span></div><div class="bar"><i style="width:'+100*g.arrived/g.total+'%"></i></div>';
+ if(g.arrived)$('#reload').insertAdjacentHTML('beforebegin','<button class="correction" id="undo">撤銷誤簽</button>');
  if(!data.people.length){main.innerHTML+='<div class="empty">本組已全員到齊。</div>';dock();return}
  main.innerHTML+='<p>請勾選已到場的同事。</p>'+(g.total>8?'<input style="margin-top:13px" type="search" aria-label="搜尋姓名" placeholder="搜尋姓名" autocomplete="off" maxlength="40">':'')+'<div class="tools"><b>待簽姓名</b><button class="link" id="all">全選</button><button class="link" id="clear">清除選取</button></div><div class="grid"></div><p class="tip">已簽到的姓名會自動隱藏。</p>';
  dock('<strong id="count" aria-live="polite"></strong><button class="primary" id="review" disabled>核對名單</button>');
@@ -93,6 +99,58 @@ function review(){
  main.innerHTML='<h1>核對 '+selected.size+' 人</h1><p>'+esc(team().name)+'</p><div class="review">'+data.people.filter(p=>selected.has(p.id)).map(p=>'<b>'+esc(p.name)+'</b>').join('')+'</div><p id="notice">請確認以上同事已到場。已自行簽到的同事不會重複計算。</p>';
  dock('<button class="link" id="edit">返回修改</button><button class="primary" id="send">確認簽到 '+selected.size+' 人</button>');
 }
+const originLabel=x=>x.method==='batch'?'聯絡人點名':x.method==='self'?'本人簽到':'較早紀錄 · 來源未分';
+async function historyList(){
+ if(!alive()||busy||!data?.group)return;
+ const rev=++revision;
+ phase='reading';polling=false;correction=null;signed=[];dock();msg.textContent='';window.scrollTo(0,0);
+ main.innerHTML='<p class="empty">正在核對已簽名單…</p>';
+ try{
+   const r=await call('/team',{action:'review',group:currentId});
+   if(rev!==revision||!alive())return;
+   if(r.session!==day){await load(currentId);if(active)msg.textContent='已跨日，請重新核對名單。';return}
+   signed=r.signed;drawHistory();
+ }catch{
+   if(!active||rev!==revision)return;
+   phase='historyRetry';msg.textContent='暫時無法讀取，請重新載入。';
+   main.innerHTML='<button class="link" id="toRoster">返回點名</button><button class="primary" id="undo">重新載入</button>';
+ }
+}
+function drawHistory(){
+ phase='history';correction=null;dock();window.scrollTo(0,0);
+ main.innerHTML='<button class="link" id="toRoster">返回本組點名</button><h1>撤銷誤簽</h1><p>'+esc(team().name)+'</p><p class="thin" style="margin:8px 0">每次只可撤銷一人。本人簽到的紀錄不會更改。</p>'+(signed.length>8?'<input type="search" id="historyFilter" placeholder="搜尋已簽姓名" aria-label="搜尋已簽姓名" autocomplete="off" maxlength="40">':'')+'<div id="signedList"></div>';
+ const input=$('#historyFilter');if(input)input.oninput=paintHistory;paintHistory();
+}
+function paintHistory(){
+ const term=$('#historyFilter')?.value.trim()||'';
+ $('#signedList').innerHTML=signed.filter(p=>p.name.includes(term)).map(p=>
+   '<div class="entry"><div><b>'+esc(p.name)+'</b><small>'+esc(p.time)+' · '+originLabel(p)+'</small></div>'+
+   (p.version?'<button class="correction cancelOne" data-undo="'+p.id+'" aria-label="撤銷'+esc(p.name)+'的簽到">撤銷</button>':'<p class="thin">'+(p.method==='legacy'?'只限總聯絡人':'不可撤銷')+'</p>')+'</div>'
+ ).join('')||'<p class="empty">'+(term?'沒有相符的已簽姓名。':'本組未有人簽到。')+'</p>';
+}
+function confirmOne(id){
+ if(phase!=='history')return;
+ const p=signed.find(x=>x.id===id&&x.version);if(!p)return;
+ correction=p;phase='confirmOne';window.scrollTo(0,0);
+ main.innerHTML='<h1>確認撤銷這一人？</h1><p>'+esc(team().name)+'</p><div class="identity"><b>'+esc(p.name)+'</b>'+esc(p.time)+' · '+originLabel(p)+'</div><p>撤銷後，這位同事會回到待簽名單。其他同事的簽到紀錄會保留。</p>';
+ dock('<button id="cancelOne" class="link">取消</button><button id="doUndo" class="primary danger">確認撤銷 1 人</button>');
+}
+async function undoOne(){
+ if(!alive()||busy||phase!=='confirmOne'||!correction)return;
+ const p=correction;
+ busy=true;$('#doUndo').disabled=true;$('#cancelOne').disabled=true;$('#doUndo').textContent='正在撤銷…';
+ let note='';
+ try{
+   const out=await call('/batch',{action:'undo',group:currentId,session:day,id:p.id,version:p.version});
+   if(out.undone!==p.id)throw Error('uncertain');
+   note='已撤銷 '+p.name+' 的簽到，可重新點名。';
+ }catch(e){
+   note=e.message==='stale'?'這筆紀錄已更新，沒有再次撤銷。':e.message==='date'?'已跨日，沒有撤銷上一日的紀錄。':'暫未確認撤銷結果，請先核對名單。';
+ }finally{busy=false;correction=null;signed=[]}
+ if(!active)return;
+ query='';await load(currentId,false,true);
+ if(active)msg.textContent=note+(phase==='retry'?' 請重新載入。':'');
+}
 async function send(){
  if(!alive()||busy||!selected.size||phase!=='review')return;
  busy=true;msg.textContent='';$('#send').textContent='正在簽到…';$('#send').disabled=true;$('#edit').disabled=true;
@@ -101,6 +159,7 @@ async function send(){
    const r=await call('/batch',{group:g.id,ids,session:day});
    if(!alive())return;phase='success';selected.clear();query='';dock();window.scrollTo(0,0);
    main.innerHTML='<div class="success"><div class="seal">✓</div><h1>'+(r.added.length?'已新增 '+r.added.length+' 人簽到':'所選同事均已簽到')+'</h1><p>'+esc(g.name)+' · '+esc(r.time)+'</p><div class="result">選取 '+ids.length+' 人，新增 '+r.added.length+' 人'+(r.skipped?'，略過已簽 '+r.skipped+' 人':'')+'</div><button class="primary" id="next">繼續本組點名</button>'+(data.scope?'':'<button class="link" id="switch">重選組別</button>')+'</div>';
+   $('#next').insertAdjacentHTML('afterend','<button id="undo" class="correction">撤銷誤簽</button>');
  }catch(e){
    if(!active)return;
    busy=false;await load(g.id);
@@ -130,8 +189,13 @@ async function load(gid,quiet=false,keep=false){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!alive()||!b||b.disabled||busy||!b.isConnected)return;
  if(b.dataset.team)return load(Number(b.dataset.team));
+ if(b.dataset.undo)return confirmOne(b.dataset.undo);
  if(b.dataset.id){const id=b.dataset.id;if(selected.has(id))selected.delete(id);else selected.add(id);paint();return}
  switch(b.id){
+ case 'undo':historyList();break;
+ case 'cancelOne':drawHistory();break;
+ case 'doUndo':undoOne();break;
+ case 'toRoster':signed=[];correction=null;load(currentId,false,true);break;
  case 'all':visible().forEach(p=>selected.add(p.id));paint();break;
  case 'clear':selected.clear();paint();break;
  case 'review':review();break;
