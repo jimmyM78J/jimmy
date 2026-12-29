@@ -2,7 +2,7 @@
 <html lang="zh-HK"><head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://walk-hk.jimmy1a32.chatgpt.site; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://walk-hk.jimmy1a32.chatgpt.site https://connectors-whether-prerequisite-warranties.trycloudflare.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#064d4d">
 <meta name="referrer" content="no-referrer">
@@ -90,13 +90,50 @@ h1{font-size:clamp(23px,6.4vw,29px);font-weight:730;line-height:1.32;letter-spac
 </div>
 <script>
 'use strict';
+// Both routes reach the same attendance store. Never replay a write.
+const routesForEvent=['https://walk-hk.jimmy1a32.chatgpt.site','https://connectors-whether-prerequisite-warranties.trycloudflare.com'];
+let preferredRoute=0;
+async function eventRequest(path,options){
+ const readOnly=['/roster','/team','/lookup'].includes(path);
+ const first=preferredRoute;
+ if(!readOnly){
+  if(!['/sign','/batch'].includes(path))throw Error('route');
+  return fetch(routesForEvent[first]+path,{...options,redirect:'error'});
+ }
+ for(const slot of [first,1-first]){
+  if(!active||options.signal.aborted)throw Error('cancelled');
+  const controller=new AbortController(),cancel=()=>controller.abort();
+  options.signal.addEventListener('abort',cancel,{once:true});
+  const timeout=setTimeout(cancel,slot===first?3500:10500);
+  try{
+   const res=await fetch(routesForEvent[slot]+path,{...options,signal:controller.signal,redirect:'error'});
+   const json=/^application\/json\b/i.test(res.headers.get('content-type')||'');
+   if(!res.ok&&json&&res.status<500)return res;
+   if(!res.ok||!json)throw Error('unavailable');
+   const data=await res.json();
+   if(!data||typeof data!=='object')throw Error('invalid');
+   if(path==='/roster'&&(!Array.isArray(data.groups)||data.groups.length!==13||!Array.isArray(data.people)))throw Error('roster');
+   if(path==='/team'&&!Array.isArray(data.groups)&&!Array.isArray(data.signed))throw Error('team');
+   if(path==='/lookup'&&!['signed','pending','unknown'].includes(data.status))throw Error('lookup');
+   if(!active||options.signal.aborted)throw Error('cancelled');
+   preferredRoute=slot;
+   return {ok:true,status:res.status,json:async()=>data};
+  }catch(e){
+   if(!active||options.signal.aborted||slot!==first)throw e;
+  }finally{
+   clearTimeout(timeout);
+   options.signal.removeEventListener('abort',cancel);
+  }
+ }
+}
+
 const $=s=>document.querySelector(s),pane=$('#content'),msg=$('#feedback');
 const paths={next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',ok:'M4 12l5 5L20 6',search:'M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0',chart:'M5 20V10 M12 20V4 M19 20v-7',pick:'M12 21a9 9 0 1 1 0-18 9 9 0 1 1 0 18 M8 12l3 3 5-6'};
 const ic=(k,n=19)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" width="'+n+'" height="'+n+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let view='groups',group=0,list=[],roll=[],busy=false,tick=0,stamp='',last=null,seq=0,queued=false,filter='';
 const decode=v=>Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-let active=true,pass,secret,day='',screenAtStart='groups',focusId=0;
+let backupAccess='',active=true,pass,secret,day='',screenAtStart='groups',focusId=0;
 const demoEnd=Date.parse('2027-01-03T00:00:00+08:00'),opens=Date.parse('2027-01-03T00:00:00+08:00'),finish=Date.parse('2027-01-03T14:00:00+08:00');
 const stopAt=Date.now()<demoEnd?demoEnd:finish;
 const upcoming='請於正式簽到時段重新掃碼。';
@@ -106,7 +143,7 @@ window.addEventListener('pageshow',checkClosed);
 setTimeout(checkClosed,Math.max(0,stopAt-Date.now()+10));
 const rememberedLabels=new Map(),storage='hk-walk-29-12';
 function closed(text){
- cancelLookup();lookupKey=null;active=false;seq++;secret=null;pass=null;list=[];roll=[];last=null;rememberedLabels.clear();
+ cancelLookup();backupAccess='';lookupKey=null;active=false;seq++;secret=null;pass=null;list=[];roll=[];last=null;rememberedLabels.clear();
  try{sessionStorage.removeItem(storage)}catch{}
  $('#dash').style.display='none';$('#banner').textContent='2027年1月3日';
  pane.innerHTML='<div class="empty">'+esc(text)+'</div>';msg.innerHTML='';
@@ -123,7 +160,7 @@ async function initEvent(){
  let value=supplied?.[2];
  if(!value)try{value=sessionStorage.getItem(storage)}catch{}
  if(Date.now()>=stopAt){closed('本次簽到已結束。');return}if(!value||value.length!==44){closed('請用手機相機掃描現場二維碼。若已掃碼，請改用現場的後備碼。');return}
- pass=value.slice(22);
+ backupAccess=value;pass=value.slice(22);
  lookupKey=await makeKey(value);
  secret=await crypto.subtle.importKey('raw',decode(value.slice(0,22)),'AES-GCM',false,['decrypt']);
  setInterval(()=>{if(!document.hidden)sync()},4000);
@@ -140,7 +177,7 @@ async function unlock(value){
 async function api(s,post){
  const ctrl=new AbortController(),watch=setTimeout(()=>ctrl.abort(),16000);
  try{
-   const response=await fetch('https://walk-hk.jimmy1a32.chatgpt.site'+(post?'/sign':'/roster'),{method:'POST',body:JSON.stringify({group:s,...post,session:day}),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',headers:{'Content-Type':'application/json','X-Walk-Key':pass},signal:ctrl.signal});
+   const response=await eventRequest(post?'/sign':'/roster',{method:'POST',body:JSON.stringify({group:s,...post,session:day}),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',headers:{'Content-Type':'application/json','X-Walk-Key':pass},signal:ctrl.signal});
    if(response.status===410||response.status===425){closed(response.status===425?upcoming:'本次簽到已結束。');throw Error('closed')}
    if(response.status===403){closed('此入口無效，請重新掃描現場二維碼。');throw Error('closed')}
    if(response.status===409)return {duplicate:true};
@@ -217,7 +254,7 @@ function showLookup(){
    const digest=await crypto.subtle.sign('HMAC',lookupKey,new TextEncoder().encode(g.id+':'+normal));
    if(!stillHere())return;
    const match=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
-   const query=()=>fetch('https://walk-hk.jimmy1a32.chatgpt.site'+ '/lookup',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctrl.signal,
+   const query=()=>eventRequest('/lookup',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctrl.signal,
      headers:{'Content-Type':'application/json','X-Walk-Key':pass},body:JSON.stringify({group:g.id,match,session:day})});
    const res=await query();
    if(!stillHere())return;
@@ -291,14 +328,20 @@ function refreshList(){
  paintProgress(area);
  }
 }
-function error(text,again=true){msg.innerHTML='<div class="note">'+esc(text)+(again?'<button id="again">重新載入</button>':'')+'</div>';if($('#again'))$('#again').onclick=()=>{msg.innerHTML='';sync(true)}}
+function error(text,again=true){msg.innerHTML='<div class="note">'+esc(text)+(again?'<button id="again">重新載入</button>':'')+'</div>';if($('#again'))$('#again').onclick=()=>{msg.innerHTML='';pane.innerHTML='<p class="hint">正在重新連線…</p>';sync(true)}}
 async function sync(first=false){
  if(!active||view==='lookup'||view==='receipt'||busy||(queued&&!first))return;
  let v=++seq;queued=true;
  try{const r=await api(group); if(v!==seq||busy)return;list=r.people;roll=r.groups;
  if(first||!pane.querySelector('h1'))render();else {if($('#again'))msg.innerHTML='';refreshList()}
  if(view==='names'&&!$('#walk-support a'))showSupport($('#walk-support'),r.support);
- }catch(e){if(v===seq){if(first){list=[];roll=[];pane.innerHTML='';}error('未能載入名單，請重新載入或改掃後備碼。')}}
+ }catch(e){if(v===seq){if(first){list=[];roll=[];pane.innerHTML='';}error('暫時未能連線，請重試或使用後備入口。');
+          if(backupAccess){
+           const link=document.createElement('button');
+           link.type='button';link.textContent='後備入口';
+           link.onclick=()=>{if(active&&backupAccess&&Date.now()<stopAt)location.replace('https://chapters-cad-while-troops.trycloudflare.com/jimmy/#'+(view==='summary'?'progress/':'')+backupAccess)};
+           msg.querySelector('.note').append(link);
+          }}}
  finally{if(v===seq)queued=false;}
 }
 async function go(next,id=0,replace=false){
