@@ -2,7 +2,7 @@
 <html lang="zh-HK"><head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://laser-ide-bracelet-dosage.trycloudflare.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://walk-hk.jimmy1a32.chatgpt.site; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#064d4d">
 <meta name="referrer" content="no-referrer">
@@ -97,8 +97,10 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let view='groups',group=0,list=[],roll=[],busy=false,tick=0,stamp='',last=null,seq=0,queued=false,filter='';
 const decode=v=>Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 let active=true,pass,secret,day='',screenAtStart='groups',focusId=0;
-const stopAt=Date.parse('2026-12-30T00:00:00+08:00');
-const checkClosed=()=>{if(active && Date.now()>=stopAt)closed('演示已結束，謝謝參與。')};
+const demoEnd=Date.parse('2027-01-03T00:00:00+08:00'),opens=Date.parse('2027-01-03T00:00:00+08:00'),finish=Date.parse('2027-01-03T14:00:00+08:00');
+const stopAt=Date.now()<demoEnd?demoEnd:finish;
+const upcoming='請於正式簽到時段重新掃碼。';
+const checkClosed=()=>{if(active && Date.now()>=stopAt)closed(stopAt===demoEnd?'演示已結束，請重新掃碼進入正式簽到。':'本次簽到已結束。')};
 document.addEventListener('visibilitychange',checkClosed);
 window.addEventListener('pageshow',checkClosed);
 setTimeout(checkClosed,Math.max(0,stopAt-Date.now()+10));
@@ -106,10 +108,12 @@ const rememberedLabels=new Map(),storage='hk-walk-29-12';
 function closed(text){
  cancelLookup();lookupKey=null;active=false;seq++;secret=null;pass=null;list=[];roll=[];last=null;rememberedLabels.clear();
  try{sessionStorage.removeItem(storage)}catch{}
- $('#dash').style.display='none';$('#banner').textContent='現場簽到';
+ $('#dash').style.display='none';$('#banner').textContent='2027年1月3日';
  pane.innerHTML='<div class="empty">'+esc(text)+'</div>';msg.innerHTML='';
 }
 async function initEvent(){
+ if(Date.now()>=finish)return closed('本次簽到已結束。');
+ if(Date.now()>=demoEnd&&Date.now()<opens)return closed(upcoming);
  const hash=decodeURIComponent(location.hash.slice(1)).trim(), supplied=hash.match(/^(?:(progress)\/)?([a-zA-Z0-9_-]{44})$/);
  if(supplied){
    if(supplied[1])screenAtStart='summary';
@@ -136,15 +140,15 @@ async function unlock(value){
 async function api(s,post){
  const ctrl=new AbortController(),watch=setTimeout(()=>ctrl.abort(),16000);
  try{
-   const response=await fetch('https://laser-ide-bracelet-dosage.trycloudflare.com'+(post?'/sign':'/roster'),{method:'POST',body:JSON.stringify({group:s,...post,session:day}),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',headers:{'Content-Type':'application/json','X-Walk-Key':pass},signal:ctrl.signal});
-   if(response.status===410){closed('演示已結束，謝謝參與。');throw Error('closed')}
+   const response=await fetch('https://walk-hk.jimmy1a32.chatgpt.site'+(post?'/sign':'/roster'),{method:'POST',body:JSON.stringify({group:s,...post,session:day}),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',headers:{'Content-Type':'application/json','X-Walk-Key':pass},signal:ctrl.signal});
+   if(response.status===410||response.status===425){closed(response.status===425?upcoming:'本次簽到已結束。');throw Error('closed')}
    if(response.status===403){closed('此入口無效，請重新掃描現場二維碼。');throw Error('closed')}
    if(response.status===409)return {duplicate:true};
    if(!response.ok)throw Error('temporary');
    const result=await response.json();
    if(post)return {time:result.time,name:list.find(p=>p.id===post.id).name,team:current().name};
    day=result.session;
-   $('#banner').textContent=day==='28'?'12 月 28 日　彩排':day==='29'?'12 月 29 日　演示':'連線測試';
+   $('#banner').textContent=day==='2027-01-03'?'2027年1月3日':['28','29'].includes(day)?'2027年1月3日 · 演示':'連線測試';
    await Promise.all([...result.groups,...result.people].map(async x=>{x.name=await unlock(x.name)}));
    return result;
  }finally{clearTimeout(watch)}
@@ -213,7 +217,7 @@ function showLookup(){
    const digest=await crypto.subtle.sign('HMAC',lookupKey,new TextEncoder().encode(g.id+':'+normal));
    if(!stillHere())return;
    const match=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
-   const query=()=>fetch('https://laser-ide-bracelet-dosage.trycloudflare.com'+ '/lookup',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctrl.signal,
+   const query=()=>fetch('https://walk-hk.jimmy1a32.chatgpt.site'+ '/lookup',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctrl.signal,
      headers:{'Content-Type':'application/json','X-Walk-Key':pass},body:JSON.stringify({group:g.id,match,session:day})});
    const res=await query();
    if(!stillHere())return;
