@@ -61,7 +61,7 @@ h1{font-size:clamp(23px,6.4vw,29px);font-weight:730;line-height:1.32;letter-spac
 @media(min-width:700px){.app{margin:24px auto;min-height:calc(100vh - 48px);border-radius:20px;overflow:hidden;box-shadow:0 14px 42px #0b3f4115}main{padding:0 26px}}
 .metric{width:100%;display:block;text-align:left;min-height:60px}.metric .bar,.bar b{display:block}.metric:active{background:#e0f7e9}.intro{font-size:16px}.item .info,.hint,.groupLine .rem,.step{font-size:14px}
 @media(min-width:800px){.wide{max-width:1180px}.wide main{padding:0 36px 30px}.wide .metrics{display:grid;grid-template-columns:1fr 1fr;gap:5px 48px}.wide .summary b{font-size:34px}.wide .metric .groupLine{font-size:18px}.wide .metrics:has(:only-child){display:block}}
-.identity{white-space:nowrap}@media(max-width:420px){.identity span{display:none}}.metric{touch-action:manipulation}</style></head>
+#walk-support{line-height:1.7;text-wrap:balance}#walk-support a{display:inline-block;padding:10px 0;color:#006456;font-weight:700;text-underline-offset:3px;white-space:nowrap}.identity{white-space:nowrap}@media(max-width:420px){.identity span{display:none}}.metric{touch-action:manipulation}</style></head>
 <body>
 <div class="app">
 <header><div class="identity">中海物業百萬行簽到</div>
@@ -145,13 +145,26 @@ const current=()=>roll.find(x=>x.id===group);
 const step=n=>'<div class="step"><em class="on"></em><em class="'+(n===2?'on':'')+'"></em><span>第 '+n+' 步，共 2 步</span></div>';
 const search=what=>'<label class="search">'+ic('search',18)+'<input type="search" autocomplete="off" placeholder="搜尋'+what+'" aria-label="搜尋'+what+'" maxlength="40"></label>';
 function back(label){return '<button class="back" data-goto="groups">'+ic('back',18)+label+'</button>'}
+async function showSupport(el,card){
+ try{
+  if(!card||!el)return;
+  const name=await unlock(card);
+  if(!active||!el.isConnected)return;
+  const phone=name.replace(/\D/g,'');
+  if(!/^\d{8}$/.test(phone))return;
+  const call=document.createElement('a');
+  call.href='tel:'+phone;
+  call.textContent=name;
+  el.replaceChildren('找不到自己姓名請聯絡',call);
+ }catch{}
+}
 function render(){
  stamp='';filter='';msg.innerHTML='';
  $('#dash').innerHTML=view==='summary'?'返回簽到':ic('chart',16)+'簽到進度';
  if(view==='groups')pane.innerHTML=step(1)+'<h1>選擇你的組團或部門</h1>'+search('組團或部門')+'<div id="results"></div>';
  else if(view==='names'){
  let g=current();if(!g)return go('groups',0,true);
- pane.innerHTML=back('重選組團或部門')+step(2)+'<h1>點自己的姓名簽到</h1><p class="intro">請只點選自己的姓名，點選後即完成簽到。</p><div class="groupLine">'+esc(g.name)+'<span class="rem" id="remaining"></span></div>'+(g.total>8?search('姓名'):'')+'<div id="results"></div><p class="hint">只列出未簽到的同事。找不到姓名請聯絡組長。</p>';
+ pane.innerHTML=back('重選組團或部門')+step(2)+'<h1>點自己的姓名簽到</h1><p class="intro">請只點選自己的姓名，點選後即完成簽到。</p><div class="groupLine">'+esc(g.name)+'<span class="rem" id="remaining"></span></div>'+(g.total>8?search('姓名'):'')+'<div id="results"></div><p class="hint" id="walk-support"></p>';
  }else if(view==='summary')pane.innerHTML='<div style="height:24px"></div><h1>全場簽到進度</h1><div id="results"></div>';
  else if(view==='receipt'){
  pane.innerHTML='<div class="success"><div class="seal">'+ic('ok',44)+'</div><h1>已簽到</h1><p class="sub">'+esc(last.team)+'</p><div class="receipt"><div><small>姓名</small><b>'+esc(last.name)+'</b></div><div><small>簽到時間</small><b>'+esc(last.time)+'</b></div></div><button class="action" data-goto="names">查看本組待簽名單</button><button class="secondary" data-goto="groups">返回組團選擇</button></div>';
@@ -171,7 +184,7 @@ function refreshList(){
  $('#remaining').textContent='尚餘 '+list.length+' 人';
  let found=list.filter(p=>p.name.includes(filter));
  area.innerHTML=found.length?'<div class="grid">'+found.map(p=>'<button class="person" data-member="'+esc(p.id)+'" aria-label="'+esc(p.name)+'，點選簽到"><span>'+esc(p.name)+'</span>'+ic('next',18)+'</button>').join('')+'</div>':'<div class="empty">'+(list.length?'沒有符合的未簽到姓名。':'本組已全員到齊。')+'</div>';
- pane.querySelector('.hint').hidden=!list.length;
+ 
  }else if(view==='summary'){
  paintProgress(area);
  }
@@ -182,6 +195,7 @@ async function sync(first=false){
  let v=++seq;queued=true;
  try{const r=await api(group); if(v!==seq||busy)return;list=r.people;roll=r.groups;
  if(first||!pane.querySelector('h1'))render();else {if($('#again'))msg.innerHTML='';refreshList()}
+ if(view==='names'&&!$('#walk-support a'))showSupport($('#walk-support'),r.support);
  }catch(e){if(v===seq){if(first){list=[];roll=[];pane.innerHTML='';}error('未能載入名單，請重新載入或改掃後備碼。')}}
  finally{if(v===seq)queued=false;}
 }
