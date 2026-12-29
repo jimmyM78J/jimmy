@@ -213,15 +213,29 @@ function showLookup(){
    const digest=await crypto.subtle.sign('HMAC',lookupKey,new TextEncoder().encode(g.id+':'+normal));
    if(!stillHere())return;
    const match=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
-   const res=await fetch('https://laser-ide-bracelet-dosage.trycloudflare.com'+ '/lookup',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctrl.signal,
+   const query=()=>fetch('https://laser-ide-bracelet-dosage.trycloudflare.com'+ '/lookup',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctrl.signal,
      headers:{'Content-Type':'application/json','X-Walk-Key':pass},body:JSON.stringify({group:g.id,match,session:day})});
+   const res=await query();
    if(!stillHere())return;
    if(res.status===410)return closed('本次簽到已結束。');
    if(res.status===403)return closed('此入口無效，請重新掃描現場二維碼。');
    if(res.status===429)return message('查詢次數較多，請稍候一分鐘再試。');
    if(!res.ok)throw Error();
-   const data=await res.json();
+   let data=await res.json();
    if(!stillHere())return;
+   // The lookup gateway can outlive the roster it loaded at startup.
+   if(data.status==='pending'){
+    const currentGroup=await api(g.id);
+    if(!stillHere())return;
+    if(!currentGroup.people.some(p=>p.name.normalize('NFKC').replace(/\s+/gu,'').toUpperCase()===normal)){
+     // A check-in may have landed between the two read-only requests.
+     const retry=await query();
+     if(!retry.ok)throw Error();
+     data=await retry.json();
+     if(!stillHere())return;
+     if(data.status==='pending')data={status:'unknown',support:currentGroup.support};
+    }
+   }
    const identity='<p>'+esc(g.name)+' · '+esc(name)+'</p>';
    if(data.status==='signed'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.time)){
     box.innerHTML='<div class="record arrived"><h2>'+ic('ok',24)+'已簽到</h2>'+identity+'<p>簽到時間　<strong>'+esc(data.time)+'</strong></p></div>';
