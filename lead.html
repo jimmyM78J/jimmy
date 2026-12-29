@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-HK"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://walk-hk.jimmy1a32.chatgpt.site; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://walk-hk.jimmy1a32.chatgpt.site https://might-covering-atm-matthew.trycloudflare.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#064d4d"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
 <title>中海物業百萬行簽到</title>
 <style>
@@ -41,7 +41,44 @@ footer .link{min-width:60px}footer strong{color:var(--ink);font-size:17px;min-wi
 <footer id="foot"></footer>
 <script>
 'use strict';
-const $=s=>document.querySelector(s),main=$('#view'),foot=$('#foot'),msg=$('#msg'),url='https://walk-hk.jimmy1a32.chatgpt.site',demoEnd=Date.parse('2027-01-03T00:00:00+08:00'),opens=Date.parse('2027-01-03T00:00:00+08:00'),finish=Date.parse('2027-01-03T14:00:00+08:00'),deadline=Date.now()<demoEnd?demoEnd:finish;
+// Both routes reach the same attendance store. Never replay a write.
+const routesForEvent=['https://walk-hk.jimmy1a32.chatgpt.site','https://might-covering-atm-matthew.trycloudflare.com'];
+let preferredRoute=0;
+async function eventRequest(path,options){
+ const readOnly=['/roster','/team','/lookup'].includes(path);
+ const first=preferredRoute;
+ if(!readOnly){
+  if(!['/sign','/batch'].includes(path))throw Error('route');
+  return fetch(routesForEvent[first]+path,{...options,redirect:'error'});
+ }
+ for(const slot of [first,1-first]){
+  if(!active||options.signal.aborted)throw Error('cancelled');
+  const controller=new AbortController(),cancel=()=>controller.abort();
+  options.signal.addEventListener('abort',cancel,{once:true});
+  const timeout=setTimeout(cancel,slot===first?3500:10500);
+  try{
+   const res=await fetch(routesForEvent[slot]+path,{...options,signal:controller.signal,redirect:'error'});
+   const json=/^application\/json\b/i.test(res.headers.get('content-type')||'');
+   if(!res.ok&&json&&res.status<500)return res;
+   if(!res.ok||!json)throw Error('unavailable');
+   const data=await res.json();
+   if(!data||typeof data!=='object')throw Error('invalid');
+   if(path==='/roster'&&(!Array.isArray(data.groups)||data.groups.length!==13||!Array.isArray(data.people)))throw Error('roster');
+   if(path==='/team'&&!Array.isArray(data.groups)&&!Array.isArray(data.signed))throw Error('team');
+   if(path==='/lookup'&&!['signed','pending','unknown'].includes(data.status))throw Error('lookup');
+   if(!active||options.signal.aborted)throw Error('cancelled');
+   preferredRoute=slot;
+   return {ok:true,status:res.status,json:async()=>data};
+  }catch(e){
+   if(!active||options.signal.aborted||slot!==first)throw e;
+  }finally{
+   clearTimeout(timeout);
+   options.signal.removeEventListener('abort',cancel);
+  }
+ }
+}
+
+const $=s=>document.querySelector(s),main=$('#view'),foot=$('#foot'),msg=$('#msg'),demoEnd=Date.parse('2027-01-03T00:00:00+08:00'),opens=Date.parse('2027-01-03T00:00:00+08:00'),finish=Date.parse('2027-01-03T14:00:00+08:00'),deadline=Date.now()<demoEnd?demoEnd:finish;
 const upcoming='請於正式點名時段重新掃碼。';
 const decode=v=>Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -63,7 +100,7 @@ async function unlock(val){const bytes=decode(val);return new TextDecoder().deco
 async function call(path,payload){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20500);
  try{
- const resp=await fetch(url+path,{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,headers:{'Content-Type':'application/json','X-Walk-Key':apiKey},body:JSON.stringify(payload)});
+ const resp=await eventRequest(path,{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,headers:{'Content-Type':'application/json','X-Walk-Key':apiKey},body:JSON.stringify(payload)});
  if(resp.status===410||resp.status===425){closePage(resp.status===425?upcoming:'本次點名已結束。');throw Error()}
  if(resp.status===403){closePage('請使用本組的聯絡人專用連結。');throw Error()}
  if(resp.status===412)throw Error('date');
