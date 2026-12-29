@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-HK"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://unit-arab-buzz-science.trycloudflare.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://walk-hk.jimmy1a32.chatgpt.site; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#064d4d"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
 <title>中海物業百萬行簽到</title>
 <style>
@@ -41,7 +41,8 @@ footer .link{min-width:60px}footer strong{color:var(--ink);font-size:17px;min-wi
 <footer id="foot"></footer>
 <script>
 'use strict';
-const $=s=>document.querySelector(s),main=$('#view'),foot=$('#foot'),msg=$('#msg'),url='https://unit-arab-buzz-science.trycloudflare.com',deadline=Date.parse('2026-12-30T00:00:00+08:00');
+const $=s=>document.querySelector(s),main=$('#view'),foot=$('#foot'),msg=$('#msg'),url='https://walk-hk.jimmy1a32.chatgpt.site',demoEnd=Date.parse('2027-01-03T00:00:00+08:00'),opens=Date.parse('2027-01-03T00:00:00+08:00'),finish=Date.parse('2027-01-03T14:00:00+08:00'),deadline=Date.now()<demoEnd?demoEnd:finish;
+const upcoming='請於正式點名時段重新掃碼。';
 const decode=v=>Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let apiKey,secret,active=true,busy=false,phase='start',data=null,selected=new Set(),currentId=0,revision=0,polling=false,query='',day;
@@ -49,17 +50,21 @@ let signed=[],correction=null;
 const storeKey='walk-lead-v1';
 function dock(body=''){foot.innerHTML=body;document.body.classList.toggle('dock',!!body)}
 function closePage(text){
- active=false;revision++;selected.clear();signed=[];correction=null;secret=apiKey=data=null;msg.textContent='';dock();
+ $('#day').textContent='2027年1月3日';active=false;revision++;selected.clear();signed=[];correction=null;secret=apiKey=data=null;msg.textContent='';dock();
  try{sessionStorage.removeItem(storeKey)}catch{}
  main.innerHTML='<div class="empty">'+esc(text)+'</div>';
 }
-function alive(){if(Date.now()>=deadline&&active)closePage('本次點名已結束。');return active}
+function alive(){
+ const now=Date.now();
+ if(active && (now>=deadline || (now>=demoEnd&&now<opens)))closePage(deadline===demoEnd?'演示已結束，請重新掃碼進入正式點名。':'本次點名已結束。');
+ return active
+}
 async function unlock(val){const bytes=decode(val);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},secret,bytes.slice(12)))}
 async function call(path,payload){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20500);
  try{
  const resp=await fetch(url+path,{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,headers:{'Content-Type':'application/json','X-Walk-Key':apiKey},body:JSON.stringify(payload)});
- if(resp.status===410){closePage('本次點名已結束。');throw Error()}
+ if(resp.status===410||resp.status===425){closePage(resp.status===425?upcoming:'本次點名已結束。');throw Error()}
  if(resp.status===403){closePage('請使用本組的聯絡人專用連結。');throw Error()}
  if(resp.status===412)throw Error('date');
  if(resp.status===409)throw Error('stale');
@@ -190,7 +195,7 @@ async function load(gid,quiet=false,keep=false){
    if(quiet&&JSON.stringify(next)===JSON.stringify(data)){if(msg.dataset.network==='yes'){msg.textContent='';msg.dataset.network=''}return}
    if(day&&day!==next.session){query='';selected.clear()}
    day=next.session;currentId=next.group;data=next;
-   $('#day').textContent=day==='28'?'12 月 28 日　彩排':day==='29'?'12 月 29 日　演示':'測試區';
+   $('#day').textContent=day==='2027-01-03'?'2027年1月3日':['28','29'].includes(day)?'2027年1月3日 · 演示':'測試區';
    const before=selected.size;selected=new Set(data.people.filter(p=>selected.has(p.id)).map(p=>p.id));
    msg.dataset.network='';msg.textContent=before>selected.size?'部分同事剛剛已簽到，已從選取名單移除。':'';
    if(data.group)drawRoster();else drawTeams();
