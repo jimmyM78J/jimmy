@@ -32,7 +32,7 @@ footer .link{min-width:60px}footer strong{color:var(--ink);font-size:17px;min-wi
 .correction{color:#9c3a1d;font-size:15px;font-weight:650;min-height:46px;padding:0 4px}.cancelOne{background:#ffefe8;border-radius:10px;padding:5px 16px;flex-shrink:0}
 .entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.entry b{font-size:19px}.entry small{display:block;font-size:14px;color:var(--muted);margin-top:3px}
 .identity{margin:19px 0;border:1px solid #efd7be;background:#fff8f1;border-radius:14px;padding:19px;color:#853817}.identity b{display:block;font-size:26px;margin-bottom:5px}.primary.danger{background:#993b20}#historyFilter{margin-top:15px}.success .correction{display:block;margin:3px auto}
-</style></head>
+#walk-support{line-height:1.7;text-wrap:balance}#walk-support a{display:inline-block;padding:10px 0;color:#006456;font-weight:700;text-underline-offset:3px;white-space:nowrap}</style></head>
 <body><header>中海物業百萬行簽到
 <svg viewBox="0 0 160 74" fill="none" aria-hidden="true"><path d="M0 69C35 63 54 14 84 24S110 66 168 43" stroke="#4a9385" stroke-width="2.6" stroke-dasharray="5 5"/><path d="M88 30l9-10 11 4 8 12-10 4M99 43l-11 13-14 3" stroke="#c5fcd8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="111" cy="12" r="6" fill="#ffad72"/><circle cx="42" cy="46" r="5" fill="#ffad72"/></svg></header>
 <aside><span>聯絡人點名</span><span id="day"></span></aside>
@@ -74,14 +74,28 @@ function drawTeams(){
  phase='teams';dock();
  main.innerHTML='<h1>選擇組團或部門</h1><p>勾選已到場的同事，一次提交。</p><div id="groups">'+data.groups.map(g=>'<button class="group" data-team="'+g.id+'"><span>'+esc(g.name)+'</span><small>'+(g.total===g.arrived?'全員已到':'待簽 '+(g.total-g.arrived)+' 人')+'</small></button>').join('')+'</div>';
 }
+async function showSupport(el,card){
+ try{
+  if(!card||!el)return;
+  const name=await unlock(card);
+  if(!active||!el.isConnected)return;
+  const phone=name.replace(/\D/g,'');
+  if(!/^\d{8}$/.test(phone))return;
+  const call=document.createElement('a');
+  call.href='tel:'+phone;
+  call.textContent=name;
+  el.replaceChildren('找不到自己姓名請聯絡',call);
+ }catch{}
+}
 function drawRoster(){
  phase='pick';
  const g=team();
  main.innerHTML='<div class="line">'+(data.scope?'<p class="thin">本組點名</p>':'<button class="link" id="switch">重選組別</button>')+'<button class="link" id="reload">更新名單</button></div><h1>'+esc(g.name)+'</h1><div class="status"><b>已到 '+g.arrived+' / '+g.total+' 人</b><span>未到 '+data.people.length+' 人</span></div><div class="bar"><i style="width:'+100*g.arrived/g.total+'%"></i></div>';
  if(g.arrived)$('#reload').insertAdjacentHTML('beforebegin','<button class="correction" id="undo">撤銷誤簽</button>');
  if(!data.people.length){main.innerHTML+='<div class="empty">本組已全員到齊。</div>';dock();return}
- main.innerHTML+='<p>請勾選已到場的同事。</p>'+(g.total>8?'<input style="margin-top:13px" type="search" aria-label="搜尋姓名" placeholder="搜尋姓名" autocomplete="off" maxlength="40">':'')+'<div class="tools"><b>待簽姓名</b><button class="link" id="all">全選</button><button class="link" id="clear">清除選取</button></div><div class="grid"></div><p class="tip">已簽到的姓名會自動隱藏。</p>';
+ main.innerHTML+='<p>請勾選已到場的同事。</p>'+(g.total>8?'<input style="margin-top:13px" type="search" aria-label="搜尋姓名" placeholder="搜尋姓名" autocomplete="off" maxlength="40">':'')+'<div class="tools"><b>待簽姓名</b><button class="link" id="all">全選</button><button class="link" id="clear">清除選取</button></div><div class="grid"></div><p class="tip" id="walk-support"></p>';
  dock('<strong id="count" aria-live="polite"></strong><button class="primary" id="review" disabled>核對名單</button>');
+ showSupport($('#walk-support'),data.support);
  const input=$('input');if(input){input.value=query;input.oninput=()=>{query=input.value.trim();paint()}}
  paint();
 }
