@@ -2,7 +2,7 @@
 <html lang="zh-HK"><head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://tyler-equivalent-digit-units.trycloudflare.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://laser-ide-bracelet-dosage.trycloudflare.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#064d4d">
 <meta name="referrer" content="no-referrer">
@@ -61,7 +61,22 @@ h1{font-size:clamp(23px,6.4vw,29px);font-weight:730;line-height:1.32;letter-spac
 @media(min-width:700px){.app{margin:24px auto;min-height:calc(100vh - 48px);border-radius:20px;overflow:hidden;box-shadow:0 14px 42px #0b3f4115}main{padding:0 26px}}
 .metric{width:100%;display:block;text-align:left;min-height:60px}.metric .bar,.bar b{display:block}.metric:active{background:#e0f7e9}.intro{font-size:16px}.item .info,.hint,.groupLine .rem,.step{font-size:14px}
 @media(min-width:800px){.wide{max-width:1180px}.wide main{padding:0 36px 30px}.wide .metrics{display:grid;grid-template-columns:1fr 1fr;gap:5px 48px}.wide .summary b{font-size:34px}.wide .metric .groupLine{font-size:18px}.wide .metrics:has(:only-child){display:block}}
-#walk-support{line-height:1.7;text-wrap:balance}#walk-support a{display:inline-block;padding:10px 0;color:#006456;font-weight:700;text-underline-offset:3px;white-space:nowrap}.identity{white-space:nowrap}@media(max-width:420px){.identity span{display:none}}.metric{touch-action:manipulation}</style></head>
+#walk-support{line-height:1.7;text-wrap:balance}#walk-support a{display:inline-block;padding:10px 0;color:#006456;font-weight:700;text-underline-offset:3px;white-space:nowrap}.identity{white-space:nowrap}@media(max-width:420px){.identity span{display:none}}.metric{touch-action:manipulation}.find-mine{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;width:100%;padding:9px 12px;margin:18px 0 0;color:#075c50;background:#effaf6;border:1px solid #87c1b3;border-radius:12px;font-weight:650;font-size:16px}
+.find-mine:active{background:#d8f2e7}
+.find-mine+.step{margin-top:19px}
+.mine{margin:12px 0 24px}
+.mine form{margin:22px 0 0}
+.mine label{display:block;color:var(--deep);font-size:15px;font-weight:650;margin:16px 0 7px}
+.mine input,.mine select{width:100%;border:1.4px solid #a3bebb;border-radius:11px;font:inherit;font-size:16px;min-height:50px;background:#fbfdfd;color:#173d3b;padding:10px 12px}
+.mine select:invalid,.mine input::placeholder{color:#546e6e}
+.mine .action{margin-top:22px;gap:8px}
+.record{padding:17px 16px;margin-top:20px;border:1px solid #c5dad6;border-radius:15px;background:#f2f7f6;overflow-wrap:anywhere;scroll-margin-bottom:22px}
+.record h2{margin:0 0 8px;font-size:22px;line-height:1.4;display:flex;align-items:center;gap:6px}
+.record p+p{margin-top:5px}
+.record.arrived{background:#e9f9ee;border-color:#a4e1bf;color:#075540}
+.record.arrived strong{font-size:21px;font-variant-numeric:tabular-nums}
+.record.pending{background:#fff6e8;border-color:#edcd9d;color:#75420e}
+</style></head>
 <body>
 <div class="app">
 <header><div class="identity">中海物業百萬行簽到</div>
@@ -89,7 +104,7 @@ window.addEventListener('pageshow',checkClosed);
 setTimeout(checkClosed,Math.max(0,stopAt-Date.now()+10));
 const rememberedLabels=new Map(),storage='hk-walk-29-12';
 function closed(text){
- active=false;seq++;secret=null;pass=null;list=[];roll=[];last=null;rememberedLabels.clear();
+ cancelLookup();lookupKey=null;active=false;seq++;secret=null;pass=null;list=[];roll=[];last=null;rememberedLabels.clear();
  try{sessionStorage.removeItem(storage)}catch{}
  $('#dash').style.display='none';$('#banner').textContent='現場簽到';
  pane.innerHTML='<div class="empty">'+esc(text)+'</div>';msg.innerHTML='';
@@ -105,6 +120,7 @@ async function initEvent(){
  if(!value)try{value=sessionStorage.getItem(storage)}catch{}
  if(Date.now()>=stopAt){closed('本次簽到已結束。');return}if(!value||value.length!==44){closed('請用手機相機掃描現場二維碼。若已掃碼，請改用現場的後備碼。');return}
  pass=value.slice(22);
+ lookupKey=await makeKey(value);
  secret=await crypto.subtle.importKey('raw',decode(value.slice(0,22)),'AES-GCM',false,['decrypt']);
  setInterval(()=>{if(!document.hidden)sync()},4000);
  go(screenAtStart,0,true);
@@ -120,7 +136,7 @@ async function unlock(value){
 async function api(s,post){
  const ctrl=new AbortController(),watch=setTimeout(()=>ctrl.abort(),16000);
  try{
-   const response=await fetch('https://tyler-equivalent-digit-units.trycloudflare.com'+(post?'/sign':'/roster'),{method:'POST',body:JSON.stringify({group:s,...post,session:day}),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',headers:{'Content-Type':'application/json','X-Walk-Key':pass},signal:ctrl.signal});
+   const response=await fetch('https://laser-ide-bracelet-dosage.trycloudflare.com'+(post?'/sign':'/roster'),{method:'POST',body:JSON.stringify({group:s,...post,session:day}),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',headers:{'Content-Type':'application/json','X-Walk-Key':pass},signal:ctrl.signal});
    if(response.status===410){closed('演示已結束，謝謝參與。');throw Error('closed')}
    if(response.status===403){closed('此入口無效，請重新掃描現場二維碼。');throw Error('closed')}
    if(response.status===409)return {duplicate:true};
@@ -158,10 +174,78 @@ async function showSupport(el,card){
   el.replaceChildren('找不到自己姓名請聯絡',call);
  }catch{}
 }
+let lookupKey=null,lookupAbort=null;
+const makeKey=value=>crypto.subtle.importKey('raw',new TextEncoder().encode('checkin-status-v1:'+value),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+function cancelLookup(){
+ if(lookupAbort)lookupAbort.abort();
+ lookupAbort=null;
+}
+function showLookup(){
+ $('#dash').innerHTML=ic('chart',16)+'簽到進度';
+ const labels=roll.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join('');
+ pane.innerHTML=back('返回簽到首頁')+
+ '<section class="mine"><h1>查詢我的簽到紀錄</h1><p class="intro">只供查詢，不會替你簽到。</p>'+
+ '<form id="lookup-form" autocomplete="off" novalidate>'+
+ '<label for="lookup-group">組團或部門</label><select id="lookup-group" required><option value="">請選擇組團或部門</option>'+labels+'</select>'+
+ '<label for="lookup-name">姓名</label><input id="lookup-name" placeholder="請輸入報名時的完整姓名" type="text" enterkeyhint="search" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" required>'+
+ '<button type="submit" class="action" id="lookup-send">'+ic('search',20)+'查詢紀錄</button></form>'+
+ '<div id="lookup-result" role="status" aria-live="polite" aria-atomic="true"></div></section>';
+ const field=$('#lookup-name'),groups=$('#lookup-group'),button=$('#lookup-send'),box=$('#lookup-result');
+ const reset=()=>{
+   cancelLookup();box.replaceChildren();button.disabled=false;button.innerHTML=ic('search',20)+'查詢紀錄';
+ };
+ field.oninput=groups.onchange=reset;
+ $('#lookup-form').onsubmit=async event=>{
+  event.preventDefault();
+  if(!active||view!=='lookup'||button.disabled)return;
+  const g=roll.find(t=>t.id===Number(groups.value));
+  const name=field.value.trim();
+  const normal=name.normalize('NFKC').replace(/\s+/gu,'').toUpperCase();
+  const message=t=>{box.innerHTML='<div class="note">'+esc(t)+'</div>'};
+  if(!g){message('請先選擇組團或部門。');groups.focus();return}
+  if(!normal){message('請輸入完整姓名。');field.focus();return}
+  field.blur();groups.blur();box.replaceChildren();
+  button.disabled=true;button.textContent='查詢中…';
+  const ctrl=lookupAbort=new AbortController();
+  const stillHere=()=>active&&view==='lookup'&&box.isConnected&&lookupAbort===ctrl;
+  const timer=setTimeout(()=>ctrl.abort(),17500);
+  try{
+   const digest=await crypto.subtle.sign('HMAC',lookupKey,new TextEncoder().encode(g.id+':'+normal));
+   if(!stillHere())return;
+   const match=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+   const res=await fetch('https://laser-ide-bracelet-dosage.trycloudflare.com'+ '/lookup',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctrl.signal,
+     headers:{'Content-Type':'application/json','X-Walk-Key':pass},body:JSON.stringify({group:g.id,match,session:day})});
+   if(!stillHere())return;
+   if(res.status===410)return closed('本次簽到已結束。');
+   if(res.status===403)return closed('此入口無效，請重新掃描現場二維碼。');
+   if(res.status===429)return message('查詢次數較多，請稍候一分鐘再試。');
+   if(!res.ok)throw Error();
+   const data=await res.json();
+   if(!stillHere())return;
+   const identity='<p>'+esc(g.name)+' · '+esc(name)+'</p>';
+   if(data.status==='signed'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.time)){
+    box.innerHTML='<div class="record arrived"><h2>'+ic('ok',24)+'已簽到</h2>'+identity+'<p>簽到時間　<strong>'+esc(data.time)+'</strong></p></div>';
+   }else if(data.status==='pending'){
+    box.innerHTML='<div class="record pending"><h2>尚未簽到</h2>'+identity+'<p>如已到場，請返回首頁完成簽到。</p></div>';
+   }else if(data.status==='unknown'){
+    box.innerHTML='<div class="record"><h2>未找到相符紀錄</h2><p>請核對所選組別和報名姓名。</p></div><p class="hint" id="walk-support"></p>';
+    await showSupport($('#walk-support'),data.support);
+   }else throw Error();
+  }catch{if(stillHere())message('暫時無法查詢，請稍後再試。')}
+  finally{
+   clearTimeout(timer);
+   if(stillHere()){
+    lookupAbort=null;button.disabled=false;button.innerHTML=ic('search',20)+'重新查詢';
+    box.scrollIntoView({block:'nearest'});
+   }
+  }
+ };
+}
+
 function render(){
  stamp='';filter='';msg.innerHTML='';
  $('#dash').innerHTML=view==='summary'?'返回簽到':ic('chart',16)+'簽到進度';
- if(view==='groups')pane.innerHTML=step(1)+'<h1>選擇你的組團或部門</h1>'+search('組團或部門')+'<div id="results"></div>';
+ if(view==='groups')pane.innerHTML='<button type="button" class="find-mine" data-goto="lookup">'+ic('search',20)+'查詢我的簽到紀錄</button>'+step(1)+'<h1>選擇你的組團或部門</h1>'+search('組團或部門')+'<div id="results"></div>';
  else if(view==='names'){
  let g=current();if(!g)return go('groups',0,true);
  pane.innerHTML=back('重選組團或部門')+step(2)+'<h1>點自己的姓名簽到</h1><p class="intro">請只點選自己的姓名，點選後即完成簽到。</p><div class="groupLine">'+esc(g.name)+'<span class="rem" id="remaining"></span></div>'+(g.total>8?search('姓名'):'')+'<div id="results"></div><p class="hint" id="walk-support"></p>';
@@ -191,7 +275,7 @@ function refreshList(){
 }
 function error(text,again=true){msg.innerHTML='<div class="note">'+esc(text)+(again?'<button id="again">重新載入</button>':'')+'</div>';if($('#again'))$('#again').onclick=()=>{msg.innerHTML='';sync(true)}}
 async function sync(first=false){
- if(!active||view==='receipt'||busy||(queued&&!first))return;
+ if(!active||view==='lookup'||view==='receipt'||busy||(queued&&!first))return;
  let v=++seq;queued=true;
  try{const r=await api(group); if(v!==seq||busy)return;list=r.people;roll=r.groups;
  if(first||!pane.querySelector('h1'))render();else {if($('#again'))msg.innerHTML='';refreshList()}
@@ -200,9 +284,9 @@ async function sync(first=false){
  finally{if(v===seq)queued=false;}
 }
 async function go(next,id=0,replace=false){
- if(!active||busy)return; seq++;view=next;document.querySelector('.app').classList.toggle('wide',view==='summary');group=id;queued=false;msg.innerHTML='';pane.innerHTML='<p class="hint">正在載入簽到名單…</p>';window.scrollTo(0,0);
+ if(!active||busy)return; cancelLookup(); seq++;view=next;document.querySelector('.app').classList.toggle('wide',view==='summary');group=id;queued=false;msg.innerHTML='';pane.innerHTML='<p class="hint">正在載入簽到名單…</p>';window.scrollTo(0,0);
  try{history[replace?'replaceState':'pushState']({screen:next,id},'','#'+next+(id?'-'+id:''))}catch{}
- if(view==='receipt')render();else await sync(true);
+ if(view==='lookup')showLookup();else if(view==='receipt')render();else await sync(true);
 }
 async function sign(btn){
  if(!active||busy)return;
