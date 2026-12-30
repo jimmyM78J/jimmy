@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-HK"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://walk-hk.jimmy1a32.chatgpt.site https://action-opening-franklin-particularly.trycloudflare.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://walk-hk.jimmy1a32.chatgpt.site https://jimmy-walk-20270103.pages.dev; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#064d4d"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
 <title>中海物業百萬行簽到</title>
 <style>
@@ -42,7 +42,7 @@ footer .link{min-width:60px}footer strong{color:var(--ink);font-size:17px;min-wi
 <script>
 'use strict';
 // Both routes reach the same attendance store. Never replay a write.
-const routesForEvent=['https://walk-hk.jimmy1a32.chatgpt.site','https://action-opening-franklin-particularly.trycloudflare.com'];
+const routesForEvent=['https://walk-hk.jimmy1a32.chatgpt.site','https://jimmy-walk-20270103.pages.dev'];
 let preferredRoute=0;
 async function eventRequest(path,options){
  const readOnly=['/roster','/team','/lookup'].includes(path);
@@ -51,11 +51,12 @@ async function eventRequest(path,options){
   if(!['/sign','/batch'].includes(path))throw Error('route');
   return fetch(routesForEvent[first]+path,{...options,redirect:'error'});
  }
- for(const slot of [first,1-first]){
+ const attempts=[[first,2800],[1-first,7600],[first,9000]];
+ for(const [i,[slot,limit]] of attempts.entries()){
   if(!active||options.signal.aborted)throw Error('cancelled');
   const controller=new AbortController(),cancel=()=>controller.abort();
   options.signal.addEventListener('abort',cancel,{once:true});
-  const timeout=setTimeout(cancel,slot===first?3500:10500);
+  const timeout=setTimeout(cancel,limit);
   try{
    const res=await fetch(routesForEvent[slot]+path,{...options,signal:controller.signal,redirect:'error'});
    const json=/^application\/json\b/i.test(res.headers.get('content-type')||'');
@@ -70,7 +71,7 @@ async function eventRequest(path,options){
    preferredRoute=slot;
    return {ok:true,status:res.status,json:async()=>data};
   }catch(e){
-   if(!active||options.signal.aborted||slot!==first)throw e;
+   if(!active||options.signal.aborted||i===attempts.length-1)throw e;
   }finally{
    clearTimeout(timeout);
    options.signal.removeEventListener('abort',cancel);
@@ -224,7 +225,7 @@ async function send(){
 }
 async function load(gid,quiet=false,keep=false){
  if(!alive()||busy||(quiet&&polling))return;
- const rev=++revision;polling=true;
+ clearTimeout(reconnect);const rev=++revision;polling=true;
  if(!quiet){phase='loading';currentId=gid;dock();msg.textContent='';if(!keep){selected.clear();query=''}main.innerHTML='<p class="empty">正在更新名單…</p>';window.scrollTo(0,0)}
  try{
    const next=await call('/team',{group:gid});
@@ -239,7 +240,7 @@ async function load(gid,quiet=false,keep=false){
  }catch{
    if(revision!==rev||!active)return;
    msg.dataset.network='yes';msg.textContent='暫時無法更新。請檢查網絡後重試。';
-   if(!quiet){phase='retry';main.innerHTML='<button class="primary" style="width:100%" id="reload">重新載入</button>'}
+   if(!quiet){phase='retry';msg.textContent='暫時未能載入名單，稍後會自動重試。';reconnect=setTimeout(retryRoster,12000);main.innerHTML='<button class="primary" style="width:100%" id="reload">重新載入</button>'}
  }finally{if(rev===revision)polling=false}
 }
 document.addEventListener('click',e=>{
@@ -262,7 +263,11 @@ document.addEventListener('click',e=>{
  case 'next':load(currentId);break;
  }
 });
-function refresh(){if(alive()&&!document.hidden&&!busy&&['teams','pick'].includes(phase)&&document.activeElement?.tagName!=='INPUT')load(currentId,true)}
+let reconnect;
+function retryRoster(){
+ if(alive()&&!document.hidden&&!busy&&!polling&&phase==='retry')load(currentId,false,true);
+}
+function refresh(event){if(event&&phase==='retry'){retryRoster();return}if(alive()&&!document.hidden&&!busy&&['teams','pick'].includes(phase)&&document.activeElement?.tagName!=='INPUT')load(currentId,true)}
 async function start(){
  if(!alive())return;
  let code=location.hash.slice(1);
@@ -272,7 +277,7 @@ async function start(){
  try{history.replaceState(null,'',location.pathname)}catch{}
  secret=await crypto.subtle.importKey('raw',decode(code.slice(0,22)),'AES-GCM',false,['decrypt']);
  apiKey=code.slice(22);setTimeout(alive,Math.max(1,deadline-Date.now()+1));setInterval(refresh,4800);
- document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
+ document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);window.addEventListener('online',retryRoster);
  await load(0);
 }
 start().catch(()=>closePage('請用手機相機重新掃描最新的簽到碼。'));
