@@ -26,14 +26,14 @@ footer .link{min-width:60px}footer strong{color:var(--ink);font-size:17px;min-wi
 .success .primary{width:100%;margin:23px 0 4px}.result{margin:20px 0 0;background:#f1f7f4;border-radius:15px;padding:18px;color:var(--deep)}
 @media(max-width:360px){main{padding-left:14px;padding-right:14px}header{font-size:18px}header svg{width:95px}.person{font-size:16px;gap:7px;padding:10px 9px}.tools b,.tools button.link{font-size:14px}.grid{gap:8px}footer{padding-left:14px;padding-right:14px}.primary{font-size:16px;padding:10px}}
 @media(min-width:680px){body{margin:20px auto;min-height:94vh;border-radius:18px;overflow:hidden}body.dock{overflow:visible}header{border-radius:18px 18px 0 0}}
-.identity{margin:19px 0;border:1px solid #efd7be;background:#fff8f1;border-radius:14px;padding:19px;color:#853817}.identity b{display:block;font-size:26px;margin-bottom:5px}#walk-support{line-height:1.7;text-wrap:balance}#walk-support a{display:inline-block;padding:10px 0;color:#006456;font-weight:700;text-underline-offset:3px;white-space:nowrap}.supplement{margin-top:22px;text-align:center}#addGuest{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:14px 13px;background:#e1f4e8;color:var(--deep);border:1px solid #accfbe;font-size:15px;border-radius:12px;gap:7px}#addGuest b{white-space:nowrap}#checkName{margin-top:5px}
+.identity{margin:19px 0;border:1px solid #efd7be;background:#fff8f1;border-radius:14px;padding:19px;color:#853817}.identity b{display:block;font-size:26px;margin-bottom:5px}#walk-support{line-height:1.7;text-wrap:balance}#walk-support a{display:inline-block;padding:10px 0;color:#006456;font-weight:700;text-underline-offset:3px;white-space:nowrap}.supplement{margin-top:22px;text-align:center}#addGuest{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:14px 13px;background:#e1f4e8;color:var(--deep);border:1px solid #accfbe;font-size:15px;border-radius:12px;gap:7px}#addGuest b{white-space:nowrap}
 #walk-support{padding:0}.guest label{display:block;font-weight:650;margin:20px 0 7px}
 .guest select{color:inherit;font:inherit;background:#f4f8f7;border:1px solid #abcbc3;border-radius:12px;width:100%;padding:12px 10px;min-height:49px}.guest input{border-color:#abcbc3}.guest .primary{margin-top:24px;width:100%}
 #guestNote:not(:empty){background:#fff3e1;color:#753e11;padding:12px 14px;margin-top:15px;border-radius:12px}.identity,.review b,#msg{overflow-wrap:anywhere}
 @media(max-width:360px){#addGuest{font-size:14px;padding:13px 9px}}
 
 .chevron{font-weight:400;font-size:24px;line-height:1;color:#467566;padding:0 4px}
-.mistake{border-top:1px solid var(--line);font-size:15px;text-align:left;color:#405f5e;line-height:1.75;padding:13px 0 0;margin-top:7px;text-wrap:pretty}
+.mistake{border-top:1px solid var(--line);font-size:15px;text-align:left;color:#405f5e;line-height:1.75;padding:13px 0 0;margin-top:16px;text-wrap:pretty}
 .mistake strong,.mistake a{color:#006456;font-weight:650;white-space:nowrap}
 .mistake a{text-decoration:underline;text-underline-offset:3px}
 .success+.supplement{margin-top:0}
@@ -137,15 +137,15 @@ async function wrapName(value,group){
  return btoa(String.fromCharCode(...iv,...new Uint8Array(cipher))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function addEntry(){
- main.insertAdjacentHTML('beforeend','<div class="supplement"><button id="addGuest"><span>名單上沒有你的名字？</span><b>現場新增 ›</b></button><button class="link" id="checkName">查詢我的簽到紀錄</button><p class="mistake">如誤簽他人姓名，請點擊<strong>「現場新增」</strong>為自己簽到，並聯絡 <span class="contact">Jimmy</span> 更正誤簽紀錄。</p></div>');
+ main.insertAdjacentHTML('beforeend','<div class="supplement"><button id="addGuest"><span>名單上沒有你的名字？</span><b>現場新增 ›</b></button><p class="mistake">如誤簽他人姓名，請點擊<strong>「現場新增」</strong>為自己簽到，並聯絡 <span class="contact">Jimmy</span> 更正誤簽紀錄。</p></div>');
  showSupport($('.mistake .contact'),data.support);
 }
 let guestState;
-function openGuest(check=false,edit=false){
+function openGuest(edit=false){
  revision++;polling=false;clearTimeout(reconnect);phase='extra';dock();msg.textContent='';window.scrollTo(0,0);
- if(!edit)guestState={group:currentId,name:'',check};
+ if(!edit)guestState={group:currentId,name:''};
  const s=guestState;
- main.innerHTML='<button id="toRoster" class="link">‹ 返回'+(currentId?'本組點名':'組別名單')+'</button><h1>'+(s.check?'查詢我的簽到紀錄':'現場新增')+'</h1><p>'+(s.check?'輸入完整姓名及選擇所屬部門／組團。':'請填寫完整姓名，並核對所屬部門／組團。')+'</p><div class="guest"><label for="guestName">姓名</label><input id="guestName" type="text" placeholder="請輸入完整姓名" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" required><label for="guestGroup">部門／組團</label><select id="guestGroup" required><option value="">請選擇部門／組團</option>'+data.groups.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join('')+'</select><p id="guestNote" role="status"></p><button class="primary" id="guestGo">'+(s.check?'查詢紀錄':'核對資料')+'</button></div><p class="tip" id="walk-support"></p>';
+ main.innerHTML='<button id="toRoster" class="link">‹ 返回'+(currentId?'本組點名':'組別名單')+'</button><h1>現場新增</h1><p>請填寫完整姓名，並核對所屬部門／組團。</p><div class="guest"><label for="guestName">姓名</label><input id="guestName" type="text" placeholder="請輸入完整姓名" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" required><label for="guestGroup">部門／組團</label><select id="guestGroup" required><option value="">請選擇部門／組團</option>'+data.groups.map(g=>'<option value="'+g.id+'">'+esc(g.name)+'</option>').join('')+'</select><p id="guestNote" role="status"></p><button class="primary" id="guestGo">核對資料</button></div><p class="tip" id="walk-support"></p>';
  $('#guestName').value=s.name;$('#guestGroup').value=s.group?String(s.group):'';
  showSupport($('#walk-support'),data.support);
  for(const el of [$('#guestName'),$('#guestGroup')])el.oninput=()=>{$('#guestNote').textContent=''};
@@ -154,44 +154,38 @@ function openGuest(check=false,edit=false){
 function guestCard(s){
  return '<div class="identity"><b>'+esc(s.name)+'</b>'+esc(data.groups.find(g=>g.id===s.group).name)+'</div>';
 }
-async function guestAction(commit){
- if(busy||!alive()||phase!==(commit?'extraReview':'extra'))return;
+function reviewGuest(){
+ if(busy||!alive()||phase!=='extra')return;
  const s=guestState;
- if(!commit){
-   s.name=tidyName($('#guestName').value);s.group=Number($('#guestGroup').value);
-   if(!validName(s.name)){$('#guestNote').textContent='請填寫有效的完整姓名。';$('#guestName').focus();return}
-   if(!s.group){$('#guestNote').textContent='請選擇部門／組團。';$('#guestGroup').focus();return}
- }
+ s.name=tidyName($('#guestName').value);s.group=Number($('#guestGroup').value);
+ if(!validName(s.name)){$('#guestNote').textContent='請填寫有效的完整姓名。';$('#guestName').focus();return}
+ if(!s.group){$('#guestNote').textContent='請選擇部門／組團。';$('#guestGroup').focus();return}
+ phase='extraReview';window.scrollTo(0,0);
+ main.innerHTML='<h1>核對簽到資料</h1>'+guestCard(s)+'<p>請確認姓名及所屬部門／組團無誤，再按「確認簽到」。</p>';
+ dock('<button class="link" id="guestEdit">返回修改</button><button class="primary" id="guestSend">確認簽到</button>');
+}
+async function submitGuest(){
+ if(busy||!alive()||phase!=='extraReview')return;
+ const s=guestState;
  busy=true;msg.textContent='';
- const btn=commit?$('#guestSend'):$('#guestGo');
- btn.disabled=true;btn.textContent=commit?'正在簽到…':'正在核對…';
- if(!commit){$('#guestName').disabled=$('#guestGroup').disabled=true}
+ $('#guestEdit').disabled=$('#guestSend').disabled=true;
+ $('#guestSend').textContent='正在簽到…';
+ const error=t=>{openGuest(true);$('#guestNote').textContent=t};
  try{
    const sealed=await wrapName(s.name,s.group);
-   const r=await call('/batch',{action:commit?'extra':'check',group:s.group,session:day,sealed});
+   const r=await call('/batch',{action:'extra',group:s.group,session:day,sealed});
    if(!alive())return;
-   const error=t=>{openGuest(false,true);$('#guestNote').textContent=t};
-   if(r.state==='different'){
-     const correct=data.groups.find(g=>g.id===r.group);
-     return error('已有同名紀錄，請核對是否屬於「'+correct.name+'」。如屬同名同事，請聯絡 Jimmy。');
-   }
+   if(r.state==='different')return error('請核對姓名及所屬部門／組團。如資料正確，請聯絡 Jimmy。');
    if(r.state==='excluded')return error('此姓名不屬本次點名範圍，如有疑問請聯絡 Jimmy。');
    if(r.state==='invalid')return error('請核對姓名。');
-   if(!commit&&['absent','pending'].includes(r.state)){
-     if(s.check)return error(r.state==='pending'?'名單上有你的名字，目前尚未簽到。':'查無簽到紀錄。請核對姓名及部門，或返回名單底部點擊「現場新增」。');
-     phase='extraReview';window.scrollTo(0,0);
-     main.innerHTML='<h1>核對簽到資料</h1>'+guestCard(s)+'<p>'+(r.state==='pending'?'已找到原名單紀錄，確認後會直接在原名單簽到。':'確認後會記為「現場新增」，並完成簽到。')+'</p>';
-     dock('<button class="link" id="guestEdit">返回修改</button><button class="primary" id="guestSend">確認簽到</button>');
-     return;
-   }
    if(!['registered','extra','already'].includes(r.state))throw Error('uncertain');
    phase='extraDone';dock();window.scrollTo(0,0);
-   main.innerHTML='<div class="success"><div class="seal">✓</div><h1>'+(r.state==='already'?'已簽到':'簽到成功')+'</h1>'+guestCard(s)+'<p>'+(r.state==='already'?'簽到時間':r.state==='extra'?'現場新增':'原名單簽到')+' · '+esc(r.time)+'</p><button class="primary" id="toRoster">返回'+(currentId?'本組點名':'組別名單')+'</button></div>';
-   if(commit)addEntry();
+   const note=r.state==='already'?'毋須重複簽到。':(r.state==='extra'?'現場新增':'原名單簽到')+' · '+esc(r.time);
+   main.innerHTML='<div class="success"><div class="seal">✓</div><h1>'+(r.state==='already'?'已簽到':'簽到成功')+'</h1>'+guestCard(s)+'<p>'+note+'</p><button class="primary" id="toRoster">返回'+(currentId?'本組點名':'組別名單')+'</button></div>';
+   addEntry();
  }catch(e){
    if(!active)return;
-   openGuest(false,true);
-   $('#guestNote').textContent=e.message==='date'?'場次已切換，請返回名單重新核對。':commit?'未能確認簽到，請先查詢紀錄。':'暫時未能核對資料，請重試。';
+   error(e.message==='date'?'場次已切換，請返回名單重新核對。':'暫時無法確認簽到結果，請聯絡 Jimmy 協助。');
  }finally{busy=false}
 }
 
@@ -281,10 +275,9 @@ document.addEventListener('click',e=>{
  if(b.dataset.id){const id=b.dataset.id;if(selected.has(id))selected.delete(id);else selected.add(id);paint();return}
  switch(b.id){
  case 'addGuest':openGuest();break;
- case 'checkName':openGuest(true);break;
- case 'guestGo':guestAction(false);break;
- case 'guestEdit':openGuest(false,true);break;
- case 'guestSend':guestAction(true);break;
+ case 'guestGo':reviewGuest();break;
+ case 'guestEdit':openGuest(true);break;
+ case 'guestSend':submitGuest();break;
  case 'toRoster':guestState=null;load(currentId,false,true);break;
  case 'all':visible().forEach(p=>selected.add(p.id));paint();break;
  case 'clear':selected.clear();paint();break;
