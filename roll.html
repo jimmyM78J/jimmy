@@ -7,7 +7,7 @@
 *{box-sizing:border-box}body,p,h1,h2{margin:0}button,input{color:inherit;font:inherit;max-width:100%}button{padding:0;cursor:pointer;touch-action:manipulation;background:none;border:0;min-height:44px}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #ff9b5c;outline-offset:1px}
 body{background:#fff;max-width:560px;min-height:100vh;min-height:100dvh;margin:auto}
 header{background:var(--deep);color:white;position:relative;padding:calc(17px + env(safe-area-inset-top)) 20px 16px;font-size:20px;font-weight:700;overflow:hidden}
-header svg{position:absolute;right:-6px;top:3px;width:120px}aside{background:#e1f4e8;padding:9px 20px;color:#17534d;font-weight:600;display:flex;justify-content:space-between;gap:6px;font-size:14px}
+header svg{position:absolute;right:-6px;top:calc(50% + env(safe-area-inset-top, 0px) / 2);transform:translateY(-50%);width:120px;pointer-events:none}aside{background:#e1f4e8;padding:9px 20px;color:#17534d;font-weight:600;display:flex;justify-content:space-between;gap:6px;font-size:14px}
 main{padding:17px 20px 38px}h1{font-size:24px;line-height:1.35;margin:4px 0 8px;overflow-wrap:anywhere}p{color:var(--muted)}.link{color:var(--ink);font-size:15px;font-weight:650;padding:1px 3px}.thin{font-size:14px}
 .group,.line,.tools{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .group{border-bottom:1px solid var(--line);width:100%;text-align:left;padding:13px 0;min-height:58px;font-weight:650;font-size:17px}input{display:block;min-width:0;width:100%;padding:11px 14px;border:1px solid var(--line);background:#f4f8f7;border-radius:12px;outline:none}
@@ -39,7 +39,16 @@ footer .link{min-width:60px}footer strong{color:var(--ink);font-size:17px;min-wi
 .success+.supplement{margin-top:0}
 </style></head>
 <body><header>中海物業百萬行簽到
-<svg viewBox="0 0 160 74" fill="none" aria-hidden="true"><path d="M0 69C35 63 54 14 84 24S110 66 168 43" stroke="#4a9385" stroke-width="2.6" stroke-dasharray="5 5"/><path d="M88 30l9-10 11 4 8 12-10 4M99 43l-11 13-14 3" stroke="#c5fcd8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="111" cy="12" r="6" fill="#ffad72"/><circle cx="42" cy="46" r="5" fill="#ffad72"/></svg></header>
+<svg viewBox="0 0 160 74" fill="none" aria-hidden="true" focusable="false">
+<path d="M0 67C29 62 44 27 74 25M127 44Q146 51 161 39" stroke="#4a9385" stroke-width="2.6" stroke-dasharray="5 5"/>
+<circle cx="42" cy="44" r="5" fill="#ffad72"/>
+<g stroke="#c5fcd8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M83 32L92 22L105 24L116 33L127 23" stroke-width="5.6"/>
+<path d="M105 24L95 40" stroke-width="7.5"/>
+<path d="M69 49L83 53L95 40L111 46L117 62" stroke-width="6"/>
+</g>
+<circle cx="112" cy="12" r="6.5" fill="#ffad72"/>
+</svg></header>
 <aside><span>總聯絡人點名</span><span id="day"></span></aside>
 <div id="msg" role="alert"></div>
 <main id="view"><p class="empty">正在載入點名表…</p></main>
